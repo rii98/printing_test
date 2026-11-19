@@ -711,6 +711,50 @@ string (`रू 1,951.51`) is **parsed** (not recomputed) into the same number a
 re-rendered as ASCII `Rs`. Verified: `parseNpr("रू 1,951.51") === 1951.51`. If
 snackk ever changes `formatNPR` to non-Latin digits, revisit this.
 
+### 11.5a snackk lays out the bill (`receipt`), the agent prints it
+`src/core/render/layouts/receipt.js` (`printedReceipt`) + `src/core/domain.js`
+(`normalizeReceipt`) + `src/core/render/format.js` (`printable`).
+snackk ≥ feat/server-driven-print-layout sends the whole paper on `bill.print` and
+`prebill.print` as `receipt`: issuer, heading, copy label, banner, meta rows, item
+lines, totals, payments, notes, footer, all as display strings. It is the SAME
+document snackk's browser prints (snackk `server/domain/printDocument.ts`,
+`docs/INVOICE_FORMAT.md` §10). The agent prints it verbatim, section by section, in
+the browser template's order; only bold, rules and paper-width fitting are its own.
+
+- **Changing what a bill says needs no agent release.** A new heading, row, label
+  or footer comes from snackk. Only a new kind of section (logo, barcode) is an
+  agent change.
+- **All or nothing.** `normalizeReceipt` rejects a document with any missing or
+  mistyped part, and the bill then prints from its legacy fields (§11.5b/c), so a
+  malformed document never costs a receipt. Unknown extra fields are ignored.
+- **Characters.** snackk's text uses "—" and similar; latin1 would send "—" as the
+  control byte 0x14. Both encoders run every string through `printable`: typography
+  folded to ASCII, control characters dropped, anything the code page lacks → `?`.
+- **Legacy path.** Without `receipt` (an older snackk, the HTTP inbound) everything
+  below applies unchanged.
+- **Tests.** `test/receipt.test.js` prints `test/fixtures/snackk-print-documents.json`,
+  real output of snackk's builders. Regenerate it when snackk's document changes shape.
+
+### 11.5a′ snackk lays out the station slips (`slip`), the agent prints them
+`src/core/render/layouts/slip.js` (`stationSlip`) + `src/core/domain.js` (`normalizeSlip`).
+Every station ticket snackk sends the agent carries `slip`: on the live station
+feed (`ticket.new` / `ticket.updated`), the active-board seed, the void recovery
+snapshot, and `line.void` pull chits (live and recovered). It is the KOT/BOT, or
+the VOID slip once the ticket is voided, or the pull chit (snackk
+`server/domain/stationSlip.ts`): banner, `alert` (a cancellation prints double
+width), meta rows (Ticket / Table / Waiter / Time, `strong` rows bold), items
+(qty, name with the portion inline, add-ons, note) and notes (a void's reason).
+
+- Printed verbatim, ahead of every other layout, including a printer's `docKind`
+  override: snackk already picked KOT vs BOT. Changing a slip's content is a
+  snackk change.
+- The time is snackk's (Nepal clock), no longer this box's `toLocaleString()`.
+- Dedupe keys are unchanged: they come from the ticket (`orderId@0`,
+  `orderId@0:void`, `orderId:batchId@0:void`), never from the slip.
+- All or nothing, like `receipt`: a malformed slip falls back to `kitchen.js` /
+  `void.js` from the ticket's own fields. So does an older snackk that sends none.
+- Tests: `test/slip.test.js` on the shared fixture.
+
 ### 11.5b Fiscal receipt parity (the ABBREVIATED TAX INVOICE)
 `src/inbound/snackk/map.js` (`billToTicket`, `mapFiscal`) + `src/core/render/layouts/bill.js`.
 When accounting issued a legal document for the settled session, snackk's `bill.print`

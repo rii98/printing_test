@@ -112,6 +112,10 @@ export function orderTicketToTicket(dto) {
   // Who took the order (snackk `waiterName`, null for a guest order fired direct,
   // absent from an older server): the KOT/BOT prints it, or omits the row.
   if (dto.waiterName) ticket.server = dto.waiterName;
+  // The slip snackk laid out (KOT/BOT, or the VOID slip once voided). Printed
+  // verbatim when present; the fields above are the fallback for an older snackk.
+  // Validated (all or nothing) by normalizeTicket.
+  if (dto.slip) ticket.slip = dto.slip;
   return ticket;
 }
 
@@ -230,6 +234,8 @@ export function lineVoidChitToTicket(dto) {
     voided: true,
   };
   if (dto.reason) ticket.voidReason = dto.reason;
+  // snackk's pull slip, printed verbatim when present (see orderTicketToTicket).
+  if (dto.slip) ticket.slip = dto.slip;
   return ticket;
 }
 
@@ -388,6 +394,11 @@ export function billToTicket(bill, { currency = 'Rs' } = {}) {
     // older snackk that never sends it leaves the slip exactly as before.
     payments: mapPayments(bill.payments),
     fiscal: mapFiscal(bill.fiscal),
+    // The paper itself, as snackk laid it out — the same document its browser
+    // prints (snackk server/domain/printDocument.ts). When present it is printed
+    // verbatim and everything above is only the fallback for an older snackk;
+    // validated (all or nothing) by normalizeTicket.
+    receipt: bill.receipt,
   };
 }
 

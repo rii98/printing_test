@@ -144,3 +144,57 @@ export function itemHeader(width) {
   if (w < ITEM_TABLE_MIN_WIDTH || nw < MIN_NAME_W) return leftRight('Item', 'Amount', w);
   return [`${padRight('Item', nw)} ${padLeft('Qty', QTY_W)} ${padLeft('Rate', RATE_W)} ${padLeft('Amount', AMOUNT_W)}`];
 }
+
+/**
+ * Typographic characters an upstream writes (snackk's "Paid — Cash", "CANCELLED —
+ * reason", curly quotes, "रू") → their plain look-alikes. Thermal code pages have
+ * none of them, and encoding one raw is worse than a missing glyph: latin1 keeps
+ * only the low byte, so "—" (U+2014) reaches the printer as 0x14 — a CONTROL
+ * byte in the middle of the receipt.
+ */
+const FOLDS = [
+  [/रू/g, 'Rs'],
+  [/₹/g, 'Rs'],
+  [/[‐-―−]/g, '-'],
+  [/[‘’‚′]/g, "'"],
+  [/[“”„″]/g, '"'],
+  [/…/g, '...'],
+  [/•/g, '*'],
+  [/[   ]/g, ' '],
+];
+
+/** Highest code point each single-byte encoding can carry; others pass through. */
+const MAX_CODE = { latin1: 0xff, binary: 0xff, ascii: 0x7f };
+
+/**
+ * Make one string safe to put on paper in `encoding`: fold typography, drop
+ * control characters (the layout owns line breaks — a stray ESC/GS in a dish
+ * name must never reach the printer as a command), and replace what the code
+ * page can't carry with "?" instead of a wrong byte. Done BEFORE wrapping so
+ * column math sees the printed characters. Total and pure.
+ * @param {string} s
+ * @param {string} [encoding]
+ */
+export function printable(s, encoding = 'latin1') {
+  let out = String(s ?? '');
+  for (const [re, to] of FOLDS) out = out.replace(re, to);
+  out = out.replace(/[\u0000-\u001f\u007f-\u009f]/g, (c) => (c === '\n' ? c : c === '\t' ? ' ' : ''));
+  const max = MAX_CODE[encoding];
+  return max === undefined ? out : out.replace(/[\s\S]/gu, (c) => (c.codePointAt(0) > max ? '?' : c));
+}
+
+/**
+ * A Doc op with every printed string made `printable` — what both encoders
+ * (ESC/POS and the text preview) consume, so the preview shows the paper.
+ * @param {import('./doc.js').Op} op
+ * @param {string} [encoding]
+ */
+export function printableOp(op, encoding) {
+  const p = (s) => printable(s, encoding);
+  switch (op.t) {
+    case 'text': return { ...op, v: p(op.v) };
+    case 'row': return { ...op, left: p(op.left), right: p(op.right) };
+    case 'item': return { ...op, name: p(op.name), qty: p(op.qty), rate: p(op.rate), amount: p(op.amount) };
+    default: return op;
+  }
+}

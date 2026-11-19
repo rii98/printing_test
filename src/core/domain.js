@@ -69,6 +69,15 @@
  * @property {number} [copyOf]          LEGACY input only: a reprint's copy number from a source
  *                                      that doesn't send `copyLabel`. Normalised into copyLabel.
  * @property {string} [footer]
+ * @property {import('./render/layouts/receipt.js').PrintedDocument} [receipt]
+ *                                      The whole bill as snackk laid it out — the same document its
+ *                                      browser prints. When present (and well-formed) it is printed
+ *                                      VERBATIM and every bill-only field above is ignored; they
+ *                                      remain only for an upstream that doesn't send one.
+ * @property {import('./render/layouts/slip.js').SlipDocument} [slip]
+ *                                      A station slip (KOT/BOT, VOID, pull chit) as snackk laid it out.
+ *                                      When present (and well-formed) it is printed VERBATIM in place of
+ *                                      the kitchen / void layouts, which remain the fallback.
  *
  * @typedef {Object} FiscalPayment
  * @property {string} label             Tender label as printed ("Cash", "Khalti", "Udharo").
@@ -112,6 +121,77 @@ const cleanStr = (v) => (typeof v === 'string' && v.trim() ? v.trim() : undefine
  */
 const legacyCopyLabel = (copyOf) =>
   isNonNegInt(copyOf) && copyOf > 0 ? `Copy of Original (${copyOf})` : undefined;
+
+const isStr = (v) => typeof v === 'string';
+const isStrOrNull = (v) => v === null || typeof v === 'string';
+const isRow = (r) => r && typeof r === 'object' && isStr(r.label) && isStr(r.value);
+
+/**
+ * Validate a document snackk laid out (`ticket.receipt`). All or nothing: a
+ * document missing or mistyping ANY part is dropped whole — never half-printed —
+ * and the bill prints from its legacy fields instead, so a malformed or future-
+ * incompatible document can never cost a receipt. Unknown extra fields are
+ * ignored (snackk evolves the shape additively). Returns a clean copy holding
+ * only the fields the layout reads.
+ * @param {any} raw
+ * @returns {import('./render/layouts/receipt.js').PrintedDocument|undefined}
+ */
+export function normalizeReceipt(raw) {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const { issuer } = raw;
+  const ok =
+    issuer && typeof issuer === 'object' && cleanStr(issuer.name) &&
+    isStrOrNull(issuer.address ?? null) && isStrOrNull(issuer.pan ?? null) &&
+    isStr(raw.heading) && isStrOrNull(raw.copyLabel ?? null) && isStrOrNull(raw.banner ?? null) &&
+    Array.isArray(raw.meta) && raw.meta.every(isRow) &&
+    Array.isArray(raw.lines) && raw.lines.every((l) =>
+      l && typeof l === 'object' && isNonNegInt(l.qty) && isStr(l.name) &&
+      isStrOrNull(l.modifiers ?? null) && isStr(l.rate) && isStr(l.amount)) &&
+    Array.isArray(raw.totals) && raw.totals.every((r) => isRow(r) && (r.strong == null || typeof r.strong === 'boolean')) &&
+    Array.isArray(raw.payments) && raw.payments.every(isRow) &&
+    Array.isArray(raw.notes) && raw.notes.every(isStr) &&
+    Array.isArray(raw.footer) && raw.footer.every(isStr);
+  if (!ok) return undefined;
+  const row = (r) => ({ label: r.label, value: r.value });
+  return {
+    issuer: { name: issuer.name.trim(), address: issuer.address ?? null, pan: issuer.pan ?? null },
+    heading: raw.heading,
+    copyLabel: raw.copyLabel ?? null,
+    banner: raw.banner ?? null,
+    meta: raw.meta.map(row),
+    lines: raw.lines.map((l) => ({ qty: l.qty, name: l.name, modifiers: l.modifiers ?? null, rate: l.rate, amount: l.amount })),
+    totals: raw.totals.map((r) => ({ ...row(r), strong: r.strong === true })),
+    payments: raw.payments.map(row),
+    notes: [...raw.notes],
+    footer: [...raw.footer],
+  };
+}
+
+/**
+ * Validate a station slip snackk laid out (`ticket.slip`). All or nothing, like
+ * `normalizeReceipt`: any missing or mistyped part drops the slip whole and the
+ * ticket prints from its own fields instead — a malformed slip never costs a KOT.
+ * @param {any} raw
+ * @returns {import('./render/layouts/slip.js').SlipDocument|undefined}
+ */
+export function normalizeSlip(raw) {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const ok =
+    cleanStr(raw.banner) && typeof raw.alert === 'boolean' &&
+    Array.isArray(raw.meta) && raw.meta.every((r) => isRow(r) && (r.strong == null || typeof r.strong === 'boolean')) &&
+    Array.isArray(raw.items) && raw.items.every((it) =>
+      it && typeof it === 'object' && isNonNegInt(it.qty) && isStr(it.name) &&
+      Array.isArray(it.modifiers) && it.modifiers.every(isStr) && isStrOrNull(it.note ?? null)) &&
+    Array.isArray(raw.notes) && raw.notes.every(isStr);
+  if (!ok) return undefined;
+  return {
+    banner: raw.banner,
+    alert: raw.alert,
+    meta: raw.meta.map((r) => ({ label: r.label, value: r.value, strong: r.strong === true })),
+    items: raw.items.map((it) => ({ qty: it.qty, name: it.name, modifiers: [...it.modifiers], note: it.note ?? null })),
+    notes: [...raw.notes],
+  };
+}
 
 /**
  * Tolerant normalizer for a tender list (the plain slip's `payments` and the
@@ -279,6 +359,8 @@ export function normalizeTicket(raw) {
     footer: typeof raw.footer === 'string' ? raw.footer : undefined,
     qr: typeof raw.qr === 'string' ? raw.qr : undefined,
     openDrawer: raw.openDrawer === true,
+    receipt: normalizeReceipt(raw.receipt),
+    slip: normalizeSlip(raw.slip),
   };
 }
 

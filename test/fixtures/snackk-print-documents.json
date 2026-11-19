@@ -1,0 +1,509 @@
+{
+  "receipt": {
+    "windowTitle": "Bill #57 — T4",
+    "issuer": {
+      "name": "Alchemist Online",
+      "address": "Jhamsikhel-3, Lalitpur",
+      "pan": "667677658"
+    },
+    "heading": "Bill #57",
+    "copyLabel": "Copy of Original (2)",
+    "banner": null,
+    "meta": [
+      {
+        "label": "Table",
+        "value": "T4 (Garden)"
+      },
+      {
+        "label": "Date",
+        "value": "13/10/2026, 10:52:00"
+      }
+    ],
+    "lines": [
+      {
+        "qty": 2,
+        "name": "Chicken Momo",
+        "modifiers": "Extra spicy, Jhol",
+        "rate": "Rs 309.74",
+        "amount": "Rs 619.47"
+      },
+      {
+        "qty": 1,
+        "name": "Masala Tea",
+        "modifiers": null,
+        "rate": "Rs 106.19",
+        "amount": "Rs 106.19"
+      },
+      {
+        "qty": 1,
+        "name": "Thakali Set",
+        "modifiers": null,
+        "rate": "Rs 796.46",
+        "amount": "Rs 796.46"
+      }
+    ],
+    "totals": [
+      {
+        "label": "Subtotal",
+        "value": "Rs 1,522.12"
+      },
+      {
+        "label": "Taxable amount",
+        "value": "Rs 1,522.12"
+      },
+      {
+        "label": "VAT (13%)",
+        "value": "Rs 197.88"
+      },
+      {
+        "label": "Total",
+        "value": "Rs 1,720.00",
+        "strong": true
+      }
+    ],
+    "payments": [
+      {
+        "label": "Paid — Cash",
+        "value": "Rs 1,720.00"
+      }
+    ],
+    "notes": [
+      "Menu prices include 13% VAT."
+    ],
+    "footer": [
+      "Paid — thank you!"
+    ]
+  },
+  "invoice": {
+    "windowTitle": "2083/84-000008",
+    "issuer": {
+      "name": "Alchemist Online",
+      "address": "Jhamsikhel-3, Lalitpur",
+      "pan": "667677658"
+    },
+    "heading": "TAX INVOICE",
+    "copyLabel": "Copy of Original (2)",
+    "banner": "CANCELLED — Wrong table",
+    "meta": [
+      {
+        "label": "Invoice no.",
+        "value": "2083/84-000008"
+      },
+      {
+        "label": "Date (BS)",
+        "value": "2083-06-27"
+      },
+      {
+        "label": "Date (AD)",
+        "value": "2026-10-13"
+      },
+      {
+        "label": "Table",
+        "value": "T4 (Garden)"
+      },
+      {
+        "label": "Buyer",
+        "value": "Himal Traders"
+      },
+      {
+        "label": "Buyer address",
+        "value": ""
+      },
+      {
+        "label": "Buyer PAN",
+        "value": ""
+      }
+    ],
+    "lines": [
+      {
+        "qty": 2,
+        "name": "Chicken Momo",
+        "modifiers": "Extra spicy, Jhol",
+        "rate": "Rs 309.74",
+        "amount": "Rs 619.47"
+      },
+      {
+        "qty": 1,
+        "name": "Masala Tea",
+        "modifiers": null,
+        "rate": "Rs 106.19",
+        "amount": "Rs 106.19"
+      },
+      {
+        "qty": 1,
+        "name": "Thakali Set",
+        "modifiers": null,
+        "rate": "Rs 796.46",
+        "amount": "Rs 796.46"
+      }
+    ],
+    "totals": [
+      {
+        "label": "Subtotal",
+        "value": "Rs 1,522.12"
+      },
+      {
+        "label": "Discount",
+        "value": "Rs 0.00"
+      },
+      {
+        "label": "Taxable amount",
+        "value": "Rs 1,522.12"
+      },
+      {
+        "label": "VAT (13%)",
+        "value": "Rs 197.88"
+      },
+      {
+        "label": "Total",
+        "value": "Rs 1,720.00",
+        "strong": true
+      }
+    ],
+    "payments": [
+      {
+        "label": "Paid — Cash",
+        "value": "Rs 1,720.00"
+      }
+    ],
+    "notes": [
+      "Menu prices include 13% VAT."
+    ],
+    "footer": [
+      "Printed on 13/10/2026, 10:52:00",
+      "Thank you!"
+    ]
+  },
+  "preBill": {
+    "windowTitle": "Receipt — T4",
+    "issuer": {
+      "name": "Alchemist Online",
+      "address": "Jhamsikhel-3, Lalitpur",
+      "pan": "667677658"
+    },
+    "heading": "PROVISIONAL - NOT A TAX INVOICE",
+    "copyLabel": null,
+    "banner": null,
+    "meta": [
+      {
+        "label": "Table",
+        "value": "T4 (Garden)"
+      },
+      {
+        "label": "Date",
+        "value": "13/10/2026, 11:45:00"
+      }
+    ],
+    "lines": [
+      {
+        "qty": 2,
+        "name": "Chicken Momo",
+        "modifiers": "Extra spicy, Jhol",
+        "rate": "Rs 309.74",
+        "amount": "Rs 619.47"
+      },
+      {
+        "qty": 1,
+        "name": "Masala Tea",
+        "modifiers": null,
+        "rate": "Rs 106.19",
+        "amount": "Rs 106.19"
+      },
+      {
+        "qty": 1,
+        "name": "Thakali Set",
+        "modifiers": null,
+        "rate": "Rs 796.46",
+        "amount": "Rs 796.46"
+      }
+    ],
+    "totals": [
+      {
+        "label": "Subtotal",
+        "value": "Rs 1,522.12"
+      },
+      {
+        "label": "Taxable amount",
+        "value": "Rs 1,522.12"
+      },
+      {
+        "label": "VAT (13%)",
+        "value": "Rs 197.88"
+      },
+      {
+        "label": "Total",
+        "value": "Rs 1,720.00",
+        "strong": true
+      }
+    ],
+    "payments": [],
+    "notes": [
+      "Menu prices include 13% VAT."
+    ],
+    "footer": [
+      "Thank you!"
+    ]
+  },
+  "kot": {
+    "orderId": "11111111-1111-1111-1111-111111111111",
+    "sessionId": "22222222-2222-2222-2222-222222222222",
+    "tableLabel": "Koshi",
+    "tableZone": "Garden",
+    "station": "kitchen",
+    "state": "received",
+    "ticketNumber": 12,
+    "voidReason": null,
+    "priority": 0,
+    "placedAt": "2026-10-13T13:20:00.000Z",
+    "waiterName": "Sita",
+    "lines": [
+      {
+        "itemName": "Chicken Chilli",
+        "variantName": "Full",
+        "quantity": 2,
+        "modifiers": [
+          {
+            "name": "Extra spicy",
+            "priceDelta": "0.00"
+          }
+        ],
+        "note": "no onion"
+      },
+      {
+        "itemName": "Veg Momo",
+        "variantName": null,
+        "quantity": 1,
+        "modifiers": [],
+        "note": null
+      }
+    ],
+    "slip": {
+      "banner": "KITCHEN ORDER",
+      "alert": false,
+      "meta": [
+        {
+          "label": "Ticket",
+          "value": "#12",
+          "strong": true
+        },
+        {
+          "label": "Table",
+          "value": "Koshi · Garden",
+          "strong": true
+        },
+        {
+          "label": "Waiter",
+          "value": "Sita"
+        },
+        {
+          "label": "Time",
+          "value": "13/10/2026, 19:05:00"
+        }
+      ],
+      "items": [
+        {
+          "qty": 2,
+          "name": "Chicken Chilli (Full)",
+          "modifiers": [
+            "Extra spicy"
+          ],
+          "note": "no onion"
+        },
+        {
+          "qty": 1,
+          "name": "Veg Momo",
+          "modifiers": [],
+          "note": null
+        }
+      ],
+      "notes": []
+    }
+  },
+  "bot": {
+    "orderId": "11111111-1111-1111-1111-111111111111",
+    "sessionId": "22222222-2222-2222-2222-222222222222",
+    "tableLabel": "Koshi",
+    "tableZone": null,
+    "station": "bar",
+    "state": "received",
+    "ticketNumber": 12,
+    "voidReason": null,
+    "priority": 0,
+    "placedAt": "2026-10-13T13:20:00.000Z",
+    "waiterName": null,
+    "lines": [
+      {
+        "itemName": "Chicken Chilli",
+        "variantName": "Full",
+        "quantity": 2,
+        "modifiers": [
+          {
+            "name": "Extra spicy",
+            "priceDelta": "0.00"
+          }
+        ],
+        "note": "no onion"
+      },
+      {
+        "itemName": "Veg Momo",
+        "variantName": null,
+        "quantity": 1,
+        "modifiers": [],
+        "note": null
+      }
+    ],
+    "slip": {
+      "banner": "BAR ORDER",
+      "alert": false,
+      "meta": [
+        {
+          "label": "Ticket",
+          "value": "#12",
+          "strong": true
+        },
+        {
+          "label": "Table",
+          "value": "Koshi",
+          "strong": true
+        },
+        {
+          "label": "Time",
+          "value": "13/10/2026, 19:05:00"
+        }
+      ],
+      "items": [
+        {
+          "qty": 2,
+          "name": "Chicken Chilli (Full)",
+          "modifiers": [
+            "Extra spicy"
+          ],
+          "note": "no onion"
+        },
+        {
+          "qty": 1,
+          "name": "Veg Momo",
+          "modifiers": [],
+          "note": null
+        }
+      ],
+      "notes": []
+    }
+  },
+  "void": {
+    "orderId": "11111111-1111-1111-1111-111111111111",
+    "sessionId": "22222222-2222-2222-2222-222222222222",
+    "tableLabel": "Koshi",
+    "tableZone": "Garden",
+    "station": "kitchen",
+    "state": "void",
+    "ticketNumber": 12,
+    "voidReason": "Guest left",
+    "priority": 0,
+    "placedAt": "2026-10-13T13:20:00.000Z",
+    "waiterName": "Sita",
+    "lines": [
+      {
+        "itemName": "Chicken Chilli",
+        "variantName": "Full",
+        "quantity": 2,
+        "modifiers": [
+          {
+            "name": "Extra spicy",
+            "priceDelta": "0.00"
+          }
+        ],
+        "note": "no onion"
+      },
+      {
+        "itemName": "Veg Momo",
+        "variantName": null,
+        "quantity": 1,
+        "modifiers": [],
+        "note": null
+      }
+    ],
+    "slip": {
+      "banner": "*** VOID ***",
+      "alert": true,
+      "meta": [
+        {
+          "label": "Ticket",
+          "value": "#12",
+          "strong": true
+        },
+        {
+          "label": "Table",
+          "value": "Koshi · Garden",
+          "strong": true
+        }
+      ],
+      "items": [
+        {
+          "qty": 2,
+          "name": "Chicken Chilli (Full)",
+          "modifiers": [
+            "Extra spicy"
+          ],
+          "note": "no onion"
+        },
+        {
+          "qty": 1,
+          "name": "Veg Momo",
+          "modifiers": [],
+          "note": null
+        }
+      ],
+      "notes": [
+        "Reason: Guest left"
+      ]
+    }
+  },
+  "pullChit": {
+    "orderId": "11111111-1111-1111-1111-111111111111",
+    "ticketNumber": 12,
+    "station": "bar",
+    "tableLabel": "T3",
+    "tableZone": null,
+    "placedAt": "2026-10-13T13:20:00.000Z",
+    "reason": "Wrong item",
+    "batchId": "33333333-3333-3333-3333-333333333333",
+    "lines": [
+      {
+        "id": "44444444-4444-4444-4444-444444444444",
+        "itemName": "Mojito",
+        "variantName": null,
+        "quantity": 1,
+        "modifiers": [],
+        "note": null
+      }
+    ],
+    "slip": {
+      "banner": "*** VOID ***",
+      "alert": true,
+      "meta": [
+        {
+          "label": "Ticket",
+          "value": "#12",
+          "strong": true
+        },
+        {
+          "label": "Table",
+          "value": "T3",
+          "strong": true
+        }
+      ],
+      "items": [
+        {
+          "qty": 1,
+          "name": "Mojito",
+          "modifiers": [],
+          "note": null
+        }
+      ],
+      "notes": [
+        "Reason: Wrong item"
+      ]
+    }
+  }
+}

@@ -4,7 +4,7 @@
  * the POS-8360 speaks. Text is encoded per the printer's active code page.
  */
 import { Buffer } from 'node:buffer';
-import { rule as ruleStr, wrap, center, leftRight, itemLines, itemHeader } from './format.js';
+import { rule as ruleStr, wrap, center, leftRight, itemLines, itemHeader, printableOp } from './format.js';
 
 const ESC = 0x1b, GS = 0x1d;
 const bytes = (...b) => Buffer.from(b);
@@ -66,7 +66,8 @@ export function encode(doc, { width = 48, encoding = 'latin1', cut = true, cutFe
   // Double-width halves the usable columns for that op.
   const colsFor = (s) => (s?.doubleW ? Math.floor(width / 2) : width);
 
-  for (const op of doc) {
+  for (const raw of doc) {
+    const op = printableOp(raw, encoding);
     switch (op.t) {
       case 'align': parts.push(ALIGN[op.v] ?? ALIGN.left); break;
       case 'text': withStyle(op.s, () => { for (const l of wrap(op.v, colsFor(op.s))) line(l); }); break;
