@@ -63,6 +63,9 @@
  *                                      "Copy of Original (1)". Absent on the original. IRD's
  *                                      e-billing procedure (clause 4(च)) wants every copy to say
  *                                      it is one AND which; snackk decides the text.
+ * @property {string} [title]           A heading printed verbatim at the top of a plain slip — e.g.
+ *                                      snackk's pre-bill "PROVISIONAL - NOT A TAX INVOICE". The
+ *                                      upstream decides the words; absent on a normal receipt.
  * @property {number} [copyOf]          LEGACY input only: a reprint's copy number from a source
  *                                      that doesn't send `copyLabel`. Normalised into copyLabel.
  * @property {string} [footer]
@@ -271,6 +274,8 @@ export function normalizeTicket(raw) {
     // strictly above). A source that still sends only a copy number gets the
     // IRD-shaped label from it; 0/absent is the original — no label.
     copyLabel: cleanStr(raw.copyLabel) ?? legacyCopyLabel(raw.copyOf),
+    // A plain slip's heading (a pre-bill's "not a tax invoice"), verbatim.
+    title: cleanStr(raw.title),
     footer: typeof raw.footer === 'string' ? raw.footer : undefined,
     qr: typeof raw.qr === 'string' ? raw.qr : undefined,
     openDrawer: raw.openDrawer === true,

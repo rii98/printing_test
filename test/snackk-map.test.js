@@ -9,6 +9,7 @@ import {
   printActionVoidSeed,
   parseNpr,
   billToTicket,
+  preBillToTicket,
 } from '../src/inbound/snackk/map.js';
 import { normalizeTicket, ticketKey } from '../src/core/domain.js';
 import { computeTotals } from '../src/core/render/layouts/bill.js';
@@ -527,4 +528,50 @@ test('58mm: the whole tax invoice fits the roll and still reconciles', () => {
   for (const line of txt.split('\n')) assert.ok(line.length <= 32, `overflow: "${line}"`);
   assert.match(txt, /2x Chicken Momo\s+Rs 619\.47\n {3}@ Rs 309\.74/);
   assert.match(txt, /1x Masala Tea\s+Rs 106\.19\n {3}@ Rs 106\.19/); // rate on EVERY line
+});
+
+// ── Pre-bill (snackk `prebill.print`) ─────────────────────────────────────────
+
+const preBillDto = (over = {}) => billDto({
+  status: 'open', paid: false, billNumber: null, closedAt: null,
+  preBill: 2, heading: 'PROVISIONAL - NOT A TAX INVOICE', printedAt: '2026-11-19T08:30:00.000Z',
+  fiscal: null, payments: [], copy: 0, copyLabel: null,
+  ...over,
+});
+
+test('preBillToTicket → its own key, never colliding with the settle receipt', () => {
+  const t = normalizeTicket(preBillToTicket(preBillDto()));
+  assert.equal(t.station, 'cashier');
+  assert.equal(ticketKey(t), 'prebill:99999999-9999-9999-9999-999999999999@2');
+  // The receipt for the same tab keys `bill:<id>@0` — a different ticket.
+  assert.notEqual(ticketKey(t), ticketKey(normalizeTicket(billToTicket(billDto()))));
+});
+
+test('preBillToTicket keeps the money verbatim but drops everything receipt-only', () => {
+  const t = normalizeTicket(preBillToTicket(preBillDto({ payments: [{ label: 'Cash', amountPaisa: 30750 }] })));
+  assert.equal(t.totals.total, 307.5);
+  assert.equal(t.items[0].amount, 265.49);
+  assert.equal(t.title, 'PROVISIONAL - NOT A TAX INVOICE');
+  assert.equal(t.placedAt, '2026-11-19T08:30:00.000Z');
+  assert.equal(t.number, undefined);
+  assert.equal(t.payments, undefined);
+  assert.equal(t.fiscal, undefined);
+  assert.equal(t.copyLabel, undefined);
+});
+
+test('preBillToTicket rejects a missing or bad pre-bill number instead of printing it at revision 0', () => {
+  for (const preBill of [undefined, 0, -1, 1.5, '2']) {
+    assert.throws(() => preBillToTicket(preBillDto({ preBill })), /preBill/);
+  }
+});
+
+test('a pre-bill renders its heading on top and no tender', () => {
+  const txt = toText(renderTicket(normalizeTicket(preBillToTicket(preBillDto()))), { width: 32 });
+  const lines = txt.split('\n').map((l) => l.trim()).filter(Boolean);
+  const heading = lines.findIndex((l) => /PROVISIONAL - NOT A TAX INVOICE/i.test(l));
+  assert.ok(heading > -1, 'heading printed');
+  assert.ok(heading < lines.findIndex((l) => /Chicken Momo/i.test(l)), 'heading above the lines');
+  assert.ok(!/Paid/i.test(txt), 'a pre-bill has no tender');
+  assert.ok(!/Bill #/i.test(txt), 'a pre-bill has no bill number');
+  assert.match(txt, /TOTAL/);
 });

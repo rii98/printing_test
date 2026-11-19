@@ -10,7 +10,10 @@
  * Shapes mirrored from snackk:
  *   OrderTicketDto  server/validators/orders.ts
  *   ORDER_STATES / stationBoardStates()  server/domain/orderState.ts
+ *   preBillPrintDto  server/validators/billing.ts (the `prebill.print` event)
  */
+
+import { ValidationError } from '../../core/domain.js';
 
 /**
  * The state at which a ticket first appears on its station board — the moment to
@@ -385,6 +388,41 @@ export function billToTicket(bill, { currency = 'Rs' } = {}) {
     // older snackk that never sends it leaves the slip exactly as before.
     payments: mapPayments(bill.payments),
     fiscal: mapFiscal(bill.fiscal),
+  };
+}
+
+/**
+ * snackk preBillPrintDto (a `prebill.print` event) → a cashier Ticket. A
+ * pre-bill is the bill printed for the table to CHECK before paying: the same
+ * lines and money as the receipt (billToTicket, verbatim), but never a receipt.
+ * So it has its own idempotency key (`prebill:<sessionId>@<n>`, never colliding
+ * with the settle receipt's `bill:<sessionId>`), no fiscal block, no tender, no
+ * bill number, and snackk's heading on top.
+ *
+ * `preBill` must be a positive integer: it is what makes a second pre-bill
+ * ("they ordered dessert, print it again") a new print. A malformed one is
+ * rejected rather than printed at revision 0, where it would dedupe.
+ * @param {any} bill
+ * @param {{currency?:string}} [opts]
+ */
+export function preBillToTicket(bill, opts = {}) {
+  const n = bill?.preBill;
+  if (!Number.isInteger(n) || n < 1) {
+    throw new ValidationError('prebill.preBill must be a positive integer');
+  }
+  const base = billToTicket(bill, opts);
+  return {
+    ...base,
+    id: `prebill:${bill.sessionId}`,
+    revision: n,
+    title: cleanStr(bill.heading) ?? 'PROVISIONAL - NOT A TAX INVOICE',
+    // The time it was printed, not the time the tab opened.
+    placedAt: cleanStr(bill.printedAt) ?? new Date().toISOString(),
+    number: undefined,
+    copyLabel: undefined,
+    copyOf: undefined,
+    payments: undefined,
+    fiscal: undefined,
   };
 }
 

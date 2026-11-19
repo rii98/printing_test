@@ -106,6 +106,9 @@ export function billReceipt(t, opts = {}) {
     if (t.table) b.row('Table', t.table);
     for (const [label, value] of buyerRows(fiscal)) b.row(label, value);
   } else {
+    // A heading the upstream decided (a pre-bill says it is NOT a tax invoice),
+    // above everything else on the slip so it can't be missed.
+    if (t.title) b.text(t.title, { bold: true });
     if (copyBanner) b.text(copyBanner, { bold: true });
     // The plain settle slip: bill number, table, and the settle time.
     if (t.number != null) b.text(`Bill #${t.number}`);

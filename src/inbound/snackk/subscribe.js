@@ -27,7 +27,7 @@
 
 import { createSseParser } from './sse-parse.js';
 import { createConfigClient } from './config.js';
-import { printAction, printActionSeed, printActionVoidSeed, printActionLineVoid, billToTicket } from './map.js';
+import { printAction, printActionSeed, printActionVoidSeed, printActionLineVoid, billToTicket, preBillToTicket } from './map.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -424,6 +424,16 @@ export function subscribeBills({
     log.info?.(`[snackk] bill ${bill.sessionId} → ${result.status}`);
   }
 
+  // A pre-bill: the bill printed for the table to check before paying. Live
+  // only — never recovered on reconnect: one that printed minutes late, after
+  // the guest already paid, would be wrong. (snackk refuses a pre-bill while no
+  // agent is connected, and the counter prints it in the browser instead.)
+  async function handlePreBill(bill) {
+    if (getConfig()?.stationDelivery === 'kds') return;
+    const result = await service.print(preBillToTicket(bill));
+    log.info?.(`[snackk] pre-bill ${bill.sessionId} #${bill.preBill} → ${result.status}`);
+  }
+
   // Recover settled bills. Unlike the station board there is NO live snapshot the
   // bill feed re-reads: a settle fires `bill.print` exactly once, and if the agent
   // was offline it is gone. This snapshot re-exposes recently settled bills (one
@@ -492,6 +502,13 @@ export function subscribeBills({
               await handleBill(JSON.parse(e.data));
             } catch (err) {
               log.warn?.(`[snackk] bad bill frame: ${err.message}`);
+            }
+          } else if (e.event === 'prebill.print') {
+            status.lastEventAt = Date.now();
+            try {
+              await handlePreBill(JSON.parse(e.data));
+            } catch (err) {
+              log.warn?.(`[snackk] bad pre-bill frame: ${err.message}`);
             }
           }
         },

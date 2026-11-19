@@ -162,6 +162,40 @@ test('subscribeBills prints a settled bill on a bill.print event', async () => {
   assert.equal(printed[0].totals.total, 55);
 });
 
+test('subscribeBills prints a pre-bill on a prebill.print event, keyed apart from the receipt', async () => {
+  const preBill = {
+    sessionId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', tableLabel: 'T4', mergedTables: ['T4'],
+    status: 'open', paid: false, billNumber: null, restaurant: { name: 'X', panNumber: null },
+    openedAt: '2026-11-19T08:00:00Z', closedAt: null,
+    serviceChargeRate: '0.00', vatRate: '0.00', pricesIncludeVat: false,
+    lines: [{ itemName: 'Tea', quantity: 2, station: 'cashier', ticketNumber: 1, state: 'served', modifiers: [], unitPrice: 'रू 50.00', lineTotal: 'रू 100.00' }],
+    itemsSubtotal: 'रू 100.00', subtotal: 'रू 100.00', discount: 'रू 0.00', discountPaisa: 0,
+    discountKind: 'none', discountPct: null, discountLabel: null,
+    serviceCharge: 'रू 0.00', vat: 'रू 0.00', total: 'रू 100.00', totalPaisa: 10000,
+    preBill: 1, heading: 'PROVISIONAL - NOT A TAX INVOICE', printedAt: '2026-11-19T08:30:00.000Z',
+  };
+  const frames = ['retry: 3000\n\n', `id: 4\nevent: prebill.print\ndata: ${JSON.stringify(preBill)}\n\n`];
+  let calls = 0;
+  const fetchImpl = async () => (++calls === 1 ? sseResponse(frames) : { ok: false, status: 499, body: null });
+
+  const printed = [];
+  let resolveGot;
+  const got = new Promise((r) => { resolveGot = r; });
+  const service = { print: async (t) => { printed.push(t); resolveGot(); return { status: 'queued' }; } };
+
+  const sub = subscribeBills({
+    baseUrl: 'http://snackk.test', deviceKey: 'k', service,
+    getConfig: () => ({ stationDelivery: 'both' }), log: NOLOG, fetchImpl, maxBackoffMs: 10,
+  });
+  await got;
+  sub.stop();
+  assert.equal(printed.length, 1);
+  assert.equal(printed[0].id, 'prebill:bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
+  assert.equal(printed[0].revision, 1);
+  assert.equal(printed[0].title, 'PROVISIONAL - NOT A TAX INVOICE');
+  assert.equal(printed[0].totals.total, 100);
+});
+
 test('subscribeBills does not print when the live config is screens-only', async () => {
   const frames = ['retry: 3000\n\n', `id: 1\nevent: bill.print\ndata: {"sessionId":"s","lines":[],"vatRate":"13.00","totalPaisa":100,"discountPaisa":0,"subtotal":"रू 1.00","serviceCharge":"रू 0.00","vat":"रू 0.00"}\n\n`];
   let calls = 0;
