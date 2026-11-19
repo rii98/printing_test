@@ -755,6 +755,13 @@ width), meta rows (Ticket / Table / Waiter / Time, `strong` rows bold), items
   `void.js` from the ticket's own fields. So does an older snackk that sends none.
 - Tests: `test/slip.test.js` on the shared fixture.
 
+**Owner-tailored lines** (snackk Settings → Receipt layout, its `docs/INVOICE_FORMAT.md`
+§11): `receipt.headerLines` print under the seller block and `slip.headerLines`
+(the restaurant's name line) print above the slip's banner. Everything else the
+owner tailors already arrives inside the existing fields (footer, notes, add-ons,
+meta rows). Missing `headerLines` (an older snackk) reads as none; a non-string
+entry rejects the whole document, like any other malformed part.
+
 ### 11.5b Fiscal receipt parity (the ABBREVIATED TAX INVOICE)
 `src/inbound/snackk/map.js` (`billToTicket`, `mapFiscal`) + `src/core/render/layouts/bill.js`.
 When accounting issued a legal document for the settled session, snackk's `bill.print`

@@ -6,11 +6,11 @@
  * never an agent release. Only how it looks on paper lives here — big scannable
  * dish names, add-ons and the note indented, a cancellation printed louder.
  *
- *   banner (double width when `alert`) → meta rows → items (+ add-ons, note)
+ *   [owner's name line] → banner (double width when `alert`) → meta rows → items (+ add-ons, note)
  *   → notes (a void's reason) → cut
  *
  * @typedef {{
- *   banner:string, alert:boolean,
+ *   headerLines:string[], banner:string, alert:boolean,
  *   meta:{label:string, value:string, strong?:boolean}[],
  *   items:{qty:number, name:string, modifiers:string[], note:string|null}[],
  *   notes:string[],
@@ -24,7 +24,10 @@ import { DocBuilder } from '../doc.js';
  */
 export function stationSlip(d) {
   const b = new DocBuilder();
-  b.align('center').text(d.banner, { bold: true, doubleH: true, doubleW: d.alert });
+  b.align('center');
+  // The restaurant's name line, when the owner turned it on.
+  for (const l of d.headerLines) b.text(l, { bold: true });
+  b.text(d.banner, { bold: true, doubleH: true, doubleW: d.alert });
   b.rule('=');
 
   b.align('left');

@@ -139,3 +139,29 @@ test('printable: folds typography, strips control characters, marks what the cod
   assert.equal(printable('मोमो'), '????');
   assert.equal(printable('मोमो', 'utf8'), 'मोमो'); // a UTF-8 printer keeps it
 });
+
+test('a tailored layout prints the owner\'s header and footer lines, and the legal parts untouched', () => {
+  const txt = printBill(billPayload(docs.invoiceTailored));
+  const rows = linesOf(txt);
+  const at = (s) => {
+    const i = txt.indexOf(s);
+    assert.ok(i >= 0, `missing "${s}"\n${txt}`);
+    return i;
+  };
+  // Owner's lines sit under the seller block and at the very end, in order.
+  const order = ['PAN 667677658', 'Ph: 01-4412345', 'www.alchemist.com.np', 'TAX INVOICE',
+    'Printed on 13/10/2026, 10:52:00', 'Wi-Fi: alchemist-guest', 'Rate us on Google!'].map(at);
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), txt);
+  // Hidden on request: the VAT note and the add-ons.
+  assert.ok(!/Menu prices include/.test(txt), txt);
+  assert.ok(!rows.includes('- Extra spicy, Jhol'), txt);
+  // Never the owner's to touch.
+  for (const want of ['Invoice no.', 'Taxable amount', 'VAT (13%)', 'TOTAL']) assert.ok(txt.includes(want), want);
+  assert.ok(!txt.includes('Thank you!'), 'the owner replaced the default footer');
+});
+
+test('a document from a snackk without header lines still prints (older server)', () => {
+  const { headerLines: _, ...older } = docs.receipt;
+  assert.match(printBill(billPayload(older)), /ALCHEMIST ONLINE/);
+  assert.equal(normalizeReceipt({ ...docs.receipt, headerLines: [1] }), undefined); // malformed → dropped whole
+});

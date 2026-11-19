@@ -139,7 +139,10 @@ const isRow = (r) => r && typeof r === 'object' && isStr(r.label) && isStr(r.val
 export function normalizeReceipt(raw) {
   if (!raw || typeof raw !== 'object') return undefined;
   const { issuer } = raw;
+  // Owner-tailored lines (newer snackk); absent from an older one — read as none.
+  const headerLines = raw.headerLines ?? [];
   const ok =
+    Array.isArray(headerLines) && headerLines.every(isStr) &&
     issuer && typeof issuer === 'object' && cleanStr(issuer.name) &&
     isStrOrNull(issuer.address ?? null) && isStrOrNull(issuer.pan ?? null) &&
     isStr(raw.heading) && isStrOrNull(raw.copyLabel ?? null) && isStrOrNull(raw.banner ?? null) &&
@@ -155,6 +158,7 @@ export function normalizeReceipt(raw) {
   const row = (r) => ({ label: r.label, value: r.value });
   return {
     issuer: { name: issuer.name.trim(), address: issuer.address ?? null, pan: issuer.pan ?? null },
+    headerLines: [...headerLines],
     heading: raw.heading,
     copyLabel: raw.copyLabel ?? null,
     banner: raw.banner ?? null,
@@ -176,7 +180,10 @@ export function normalizeReceipt(raw) {
  */
 export function normalizeSlip(raw) {
   if (!raw || typeof raw !== 'object') return undefined;
+  // The owner's name line (newer snackk); absent from an older one — read as none.
+  const headerLines = raw.headerLines ?? [];
   const ok =
+    Array.isArray(headerLines) && headerLines.every(isStr) &&
     cleanStr(raw.banner) && typeof raw.alert === 'boolean' &&
     Array.isArray(raw.meta) && raw.meta.every((r) => isRow(r) && (r.strong == null || typeof r.strong === 'boolean')) &&
     Array.isArray(raw.items) && raw.items.every((it) =>
@@ -185,6 +192,7 @@ export function normalizeSlip(raw) {
     Array.isArray(raw.notes) && raw.notes.every(isStr);
   if (!ok) return undefined;
   return {
+    headerLines: [...headerLines],
     banner: raw.banner,
     alert: raw.alert,
     meta: raw.meta.map((r) => ({ label: r.label, value: r.value, strong: r.strong === true })),

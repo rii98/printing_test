@@ -10,13 +10,14 @@
  * agent release. Only how a section looks on paper (bold, rules, alignment) and
  * how it fits the paper width (the encoder) live here.
  *
- *   issuer name / address / PAN → heading → [copy label] → [banner]
+ *   issuer name / address / PAN → owner's header lines → heading → [copy label] → [banner]
  *   → meta rows → Item | Qty | Rate | Amount (+ add-ons) → totals (Total ruled,
  *   bold) → Paid rows → notes → footer → cut
  *
  * @typedef {{label:string, value:string}} Row
  * @typedef {{
  *   issuer:{name:string, address:string|null, pan:string|null},
+ *   headerLines:string[],
  *   heading:string, copyLabel:string|null, banner:string|null,
  *   meta:Row[],
  *   lines:{qty:number, name:string, modifiers:string|null, rate:string, amount:string}[],
@@ -36,6 +37,8 @@ export function printedReceipt(d) {
   b.align('center').text(d.issuer.name, { bold: true, doubleH: true });
   if (d.issuer.address) b.text(d.issuer.address);
   if (d.issuer.pan) b.text(`PAN ${d.issuer.pan}`);
+  // The restaurant's own lines — phone, website, hours — as it set them.
+  for (const l of d.headerLines) b.text(l);
   b.feed(1);
   b.text(d.heading, { bold: true });
   if (d.copyLabel) b.text(d.copyLabel, { bold: true });

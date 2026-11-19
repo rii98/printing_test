@@ -82,3 +82,23 @@ test('58mm paper: no slip line overflows the column', () => {
     for (const line of print(t, {}, 32).split('\n')) assert.ok(line.length <= 32, `overflow: "${line}"`);
   }
 });
+
+test('a tailored slip carries the owner\'s name line on top and drops Waiter/Time; the cook\'s facts stay', () => {
+  const txt = print(orderTicketToTicket(fx.kotTailored));
+  const l = lines(txt);
+  assert.equal(l[0], 'ALCHEMIST KITCHEN');
+  assert.equal(l[1], 'KITCHEN ORDER');
+  assert.ok(!/Waiter|Time/.test(txt), txt);
+  assert.ok(l.some((x) => /^TICKET\s+#12$/.test(x)), txt);
+  assert.ok(l.includes('* no onion'), txt);
+  const v = print(orderTicketToTicket(fx.voidTailored));
+  assert.equal(lines(v)[0], 'ALCHEMIST KITCHEN');
+  assert.match(v, /\*\*\* VOID \*\*\*/);
+  assert.match(v, /Reason: Guest left/);
+});
+
+test('a slip from a snackk without header lines still prints (older server)', () => {
+  const { headerLines: _, ...older } = fx.kot.slip;
+  assert.equal(lines(print(orderTicketToTicket({ ...fx.kot, slip: older })))[0], 'KITCHEN ORDER');
+  assert.equal(normalizeSlip({ ...fx.kot.slip, headerLines: 'x' }), undefined);
+});
