@@ -34,12 +34,14 @@ import { DocBuilder } from '../doc.js';
 export function printedReceipt(d) {
   const b = new DocBuilder();
 
-  b.align('center').text(d.issuer.name, { bold: true, doubleH: true });
-  if (d.issuer.address) b.text(d.issuer.address);
-  if (d.issuer.pan) b.text(`PAN ${d.issuer.pan}`);
-  // The restaurant's own lines — phone, website, hours — as it set them.
-  for (const l of d.headerLines) b.text(l);
-  b.feed(1);
+  b.align('center');
+  if (!d.heading.startsWith('PROVISIONAL')) {   // pre-bill: no restaurant details
+    b.text(d.issuer.name, { bold: true, doubleH: true });
+    if (d.issuer.address) b.text(d.issuer.address);
+    if (d.issuer.pan) b.text(`PAN ${d.issuer.pan}`);
+    for (const l of d.headerLines) b.text(l);
+    b.feed(1);
+  }
   b.text(d.heading, { bold: true });
   if (d.copyLabel) b.text(d.copyLabel, { bold: true });
   if (d.banner) b.rule('*').text(d.banner, { bold: true }).rule('*');
